@@ -743,18 +743,20 @@ const isLoggedIn = !!Astro.locals.user;
 					display: none;
 				}
 
+				/* Wrap instead of scrolling so every link, Blog included, is visible on phones. */
 				.nav-links {
 					order: 3;
 					width: 100%;
 					margin-left: 0;
-					overflow-x: auto;
+					flex-wrap: wrap;
+					column-gap: var(--spacing-lg);
+					row-gap: 0;
 					white-space: nowrap;
-					scrollbar-width: none;
 					border-top: 1px solid var(--color-border);
 				}
 
 				.nav-links a {
-					padding: 0.8rem 0;
+					padding: 0.7rem 0;
 				}
 			}
 
