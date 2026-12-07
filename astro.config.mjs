@@ -6,6 +6,7 @@ import { cacheVercel } from "@astrojs/vercel/cache";
 import icon from "astro-iconset";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash, { local } from "emdash/astro";
+import { passwordLogin } from "./src/auth/password/index.ts";
 import { postgres, sqlite } from "emdash/db";
 
 // Vercel builds use the Vercel adapter, Neon Postgres (DATABASE_URL) and Neon
@@ -96,6 +97,8 @@ export default defineConfig({
 		emdash({
 			// The CDN serves cached pages to signed-in editors too; a client toolbar still appears on them.
 			toolbar: "client",
+			// Username + password sign-in alongside passkeys (src/auth/password).
+			authProviders: [passwordLogin()],
 			database: databaseUrl
 				? postgres({
 						connectionString: databaseUrl,
