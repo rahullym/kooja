@@ -16,6 +16,7 @@ const onVercel = !!process.env.VERCEL;
 const databaseUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 const e = process.env;
 const hasS3Storage = !!(e.S3_BUCKET || e.TIGRIS_BUCKET_NAME || e.TIGRIS_STORAGE_BUCKET || e.BUCKET_NAME);
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 export default defineConfig({
 	output: "server",
@@ -99,6 +100,18 @@ export default defineConfig({
 			toolbar: "client",
 			// Username + password sign-in alongside passkeys (src/auth/password).
 			authProviders: [passwordLogin()],
+			// Upload cap for direct and signed-URL media uploads. Pinned to 50 MB (EmDash's
+			// default), well above the 15 MB minimum for camera photos, so it cannot drop silently.
+			maxUploadSize: MAX_UPLOAD_BYTES,
+			// Cleans display file names (spaces, brackets, uppercase extensions).
+			plugins: [
+				{
+					id: "kooja-media-hygiene",
+					version: "1.0.0",
+					format: "standard",
+					entrypoint: fileURLToPath(new URL("./src/plugins/media-hygiene.ts", import.meta.url)),
+				},
+			],
 			database: databaseUrl
 				? postgres({
 						connectionString: databaseUrl,
