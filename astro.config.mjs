@@ -7,6 +7,7 @@ import icon from "astro-iconset";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash, { local } from "emdash/astro";
 import { passwordLogin } from "./src/auth/password/index.ts";
+import { MAX_UPLOAD_MB } from "./src/lib/uploads.ts";
 import { postgres, sqlite } from "emdash/db";
 
 // Vercel builds use the Vercel adapter, Neon Postgres (DATABASE_URL) and Neon
@@ -99,6 +100,8 @@ export default defineConfig({
 			toolbar: "client",
 			// Username + password sign-in alongside passkeys (src/auth/password).
 			authProviders: [passwordLogin()],
+			// Uploads go straight to S3 via signed URLs, so Vercel's 4.5 MB function body cap does not apply.
+			maxUploadSize: MAX_UPLOAD_MB * 1024 * 1024,
 			database: databaseUrl
 				? postgres({
 						connectionString: databaseUrl,
