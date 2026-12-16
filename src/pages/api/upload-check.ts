@@ -97,6 +97,29 @@ export const GET: APIRoute = async ({ url }) => {
 			await preflight(signed.url, "https://koojopowdercoating.com"),
 		];
 
+		// 4. What confirm does next: copy to a new key, then read it back.
+		const copyKey = `upload-check-${stamp}-copy.jpg`;
+		try {
+			await storage.copy!({ sourceKey: newKey, key: copyKey, contentType: "image/jpeg" });
+			report.copy = "ok";
+		} catch (error) {
+			const cause = (error as { cause?: { name?: string; message?: string; $metadata?: { httpStatusCode?: number } } }).cause;
+			report.copy = { error: String(error).slice(0, 200), cause: cause?.name, causeMessage: cause?.message?.slice(0, 300), status: cause?.$metadata?.httpStatusCode };
+		}
+		try {
+			const got = await storage.download(copyKey);
+			const bytes = new Uint8Array(await new Response(got.body).arrayBuffer());
+			report.copyDownload = { bytes: bytes.byteLength, contentType: got.contentType, matches: bytes.byteLength === body.byteLength };
+		} catch (error) {
+			report.copyDownload = { error: String(error).slice(0, 200) };
+		}
+		try {
+			const got = await storage.download(newKey);
+			report.originalDownload = { bytes: (await new Response(got.body).arrayBuffer()).byteLength, contentType: got.contentType };
+		} catch (error) {
+			report.originalDownload = { error: String(error).slice(0, 200) };
+		}
+		await storage.delete(copyKey).catch(() => undefined);
 		await storage.delete(newKey).catch(() => undefined);
 		await oldClient.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: oldKey })).catch(() => undefined);
 	} catch (error) {
