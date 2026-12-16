@@ -91,3 +91,7 @@ The look is a shop-floor spec sheet: warm paper, near-black ink, one safety oran
 - Lists of pages are ruled, numbered indexes (`blocks/Cards.astro`), not card grids. Photos are real shop photos; do not add stock images or illustrations.
 - Home page blocks also include `site_steps` (numbered process) and `site_swatches` (RAL colour chips).
 - Business details (address, phone, hours) are in `src/lib/site.ts`.
+
+## Media uploads
+
+Upload rules (image whitelist, 50 MB cap, file-name cleaning, sharp compression, SVG checks, error messages) are in `src/lib/uploads.ts` and `src/lib/image-optimize.ts`, enforced in `src/middleware.ts`. `patches/` holds pnpm patches for `emdash` (SVG in the upload allowlist) and `@emdash-cms/admin` (file-picker types, upload errors on the row and in a toast). Recreate them when upgrading EmDash.

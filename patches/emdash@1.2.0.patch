@@ -1,0 +1,13 @@
+diff --git a/dist/media-allowlist-Ct6wvnT2.mjs b/dist/media-allowlist-Ct6wvnT2.mjs
+index e2ae6681a4bcc8784eb91c1be6bacbc39736a443..243b28aafdbd51db7358ba2a55aedf4fb452778f 100644
+--- a/dist/media-allowlist-Ct6wvnT2.mjs
++++ b/dist/media-allowlist-Ct6wvnT2.mjs
+@@ -20,6 +20,8 @@ const GLOBAL_UPLOAD_ALLOWLIST = [
+ 	"image/gif",
+ 	"image/webp",
+ 	"image/avif",
++	// Kooja: SVG is allowed site-wide; src/middleware.ts rejects SVGs with scripts or handlers.
++	"image/svg+xml",
+ 	"image/jxl",
+ 	"video/",
+ 	"audio/",
