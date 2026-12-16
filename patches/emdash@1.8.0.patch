@@ -1,0 +1,13 @@
+diff --git a/dist/media-allowlist-qDNNPUP9.mjs b/dist/media-allowlist-qDNNPUP9.mjs
+index c6d246e52089f52bde9e43b4339e9ac5266ae527..7adaec5a536c3056410f326f9c521307c793d9a6 100644
+--- a/dist/media-allowlist-qDNNPUP9.mjs
++++ b/dist/media-allowlist-qDNNPUP9.mjs
+@@ -21,6 +21,8 @@ const GLOBAL_UPLOAD_ALLOWLIST = [
+ 	"image/gif",
+ 	"image/webp",
+ 	"image/avif",
++	// Kooja: SVG is allowed site-wide; src/middleware.ts rejects SVGs with scripts or handlers.
++	"image/svg+xml",
+ 	"image/bmp",
+ 	"image/jxl",
+ 	"video/",

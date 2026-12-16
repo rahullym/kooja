@@ -36,7 +36,8 @@ The rules live in `src/lib/uploads.ts` and are enforced by `src/middleware.ts`:
 - Photos over 2 MB or wider than 2560 px are resized to 2560 px on the long edge and re-encoded in the same format with sharp. EXIF rotation is applied and metadata such as GPS is dropped.
 - SVGs that contain scripts, event handlers, embedded HTML or XML entities are refused.
 - Failed uploads show the reason in the upload dialog and in a toast.
+- Presigned upload links are made without the AWS SDK's default CRC32 checksum (`src/lib/s3-storage.ts`). The SDK works that checksum out for an empty body, so the bucket rejected every real file.
 
-Two small patches in `patches/` (applied by `pnpm install`) support this: one adds SVG to EmDash's upload allowlist, the other updates the admin's file picker and shows upload errors. Both are tied to the exact EmDash version in the lockfile. When you upgrade EmDash, re-create them with `pnpm patch`.
+Two small patches in `patches/` (applied by `pnpm install`) support this: one adds SVG to EmDash's upload allowlist; the other limits the admin's file picker to these formats, raises a toast when an upload fails, and says why when the storage bucket rejects or blocks an upload. Both are tied to the exact EmDash version in the lockfile. When you upgrade EmDash, re-create them with `pnpm patch`.
 
 Self-hosting the Node build behind Nginx? Its default 1 MB body limit has to be raised: see `deploy/nginx.conf`. Run the unit tests with `node --test tests/unit/*.test.ts`.

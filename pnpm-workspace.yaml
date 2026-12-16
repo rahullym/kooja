@@ -14,5 +14,5 @@ minimumReleaseAgeExclude:
   - "@emdash-cms/*"
 blockExoticSubdeps: true
 patchedDependencies:
-  '@emdash-cms/admin@1.2.0': patches/@emdash-cms__admin@1.2.0.patch
-  emdash@1.2.0: patches/emdash@1.2.0.patch
+  '@emdash-cms/admin@1.8.0': patches/@emdash-cms__admin@1.8.0.patch
+  emdash@1.8.0: patches/emdash@1.8.0.patch

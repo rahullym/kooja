@@ -94,4 +94,4 @@ The look is a shop-floor spec sheet: warm paper, near-black ink, one safety oran
 
 ## Media uploads
 
-Upload rules (image whitelist, 50 MB cap, file-name cleaning, sharp compression, SVG checks, error messages) are in `src/lib/uploads.ts` and `src/lib/image-optimize.ts`, enforced in `src/middleware.ts`. `patches/` holds pnpm patches for `emdash` (SVG in the upload allowlist) and `@emdash-cms/admin` (file-picker types, upload errors on the row and in a toast). Recreate them when upgrading EmDash.
+Upload rules (image whitelist, 50 MB cap, file-name cleaning, sharp compression, SVG checks, error messages) are in `src/lib/uploads.ts` and `src/lib/image-optimize.ts`, enforced in `src/middleware.ts`. `patches/` holds pnpm patches for `emdash` (SVG in the upload allowlist) and `@emdash-cms/admin` (file-picker types, an upload-failure toast, clear messages when the bucket rejects an upload). `src/lib/s3-storage.ts` turns off the AWS SDK's default checksums, which broke presigned uploads. Recreate them when upgrading EmDash.

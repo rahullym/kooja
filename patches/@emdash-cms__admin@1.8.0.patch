@@ -1,0 +1,77 @@
+diff --git a/dist/App-CzCTTtxf.js b/dist/App-CzCTTtxf.js
+index cd32cd318d2b3bbe2232455e7d0d2e6031f43e2c..3865a7838c895fbe67074c876ff5d5ea962c6f9b 100644
+--- a/dist/App-CzCTTtxf.js
++++ b/dist/App-CzCTTtxf.js
+@@ -1545,12 +1545,26 @@ async function confirmUpload(mediaId, metadata, options) {
+ async function uploadToSignedUrl(file, uploadInfo, options) {
+ 	const headers = { ...uploadInfo.headers };
+ 	if (file.type) headers["Content-Type"] = file.type;
+-	const response = await fetch(uploadInfo.uploadUrl, {
+-		method: uploadInfo.method,
+-		headers,
+-		body: file,
+-		signal: options?.signal
+-	});
++	// Kooja: a bucket that blocks or rejects the upload gets a message that says so.
++	const external = new URL(uploadInfo.uploadUrl, location.href).origin !== location.origin;
++	let response;
++	try {
++		response = await fetch(uploadInfo.uploadUrl, {
++			method: uploadInfo.method,
++			headers,
++			body: file,
++			signal: options?.signal
++		});
++	} catch (error) {
++		if (external && error instanceof TypeError) throw new Error(`The media storage bucket blocked the upload. Its CORS settings must allow PUT requests from ${location.origin}.`);
++		throw error;
++	}
++	if (!response.ok && external) {
++		const text = await response.text().catch(() => "");
++		const code = text.match(/<Code>([^<]+)<\/Code>/)?.[1];
++		const detail = text.match(/<Message>([^<]+)<\/Message>/)?.[1];
++		throw new Error(`The media storage bucket rejected the file (${[response.status, code, detail].filter(Boolean).join(": ")}). Try again; if it keeps failing, the storage settings need checking.`);
++	}
+ 	if (!response.ok) await throwResponseError(response, i18n._({
+ 		id: "4Gz2wC",
+ 		message: "Failed to upload file"
+@@ -67817,7 +67831,8 @@ function MediaFolderDialog({ open, folder, onClose, onCreate, onRename, onDelete
+ 
+ //#endregion
+ //#region src/components/MediaUploadDialog.tsx
+-const LOCAL_MEDIA_UPLOAD_ACCEPT = "image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,image/jxl,.jxl,video/*,audio/*,application/pdf";
++// Kooja: match the image whitelist in src/lib/uploads.ts (no GIF/BMP/JXL, SVG allowed).
++const LOCAL_MEDIA_UPLOAD_ACCEPT = "image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.jpg,.jpeg,.png,.webp,.avif,.svg,video/*,audio/*,application/pdf";
+ function FileKindIcon({ file }) {
+ 	const className = "h-5 w-5";
+ 	if (file.type.startsWith("image/")) return /* @__PURE__ */ jsx(FileImage, {
+@@ -68636,7 +68651,7 @@ function MediaLibrary({ items = [], isLoading, initialLoading, onUpload, onItemU
+ 		moveMutation,
+ 		onMoveMedia
+ 	]);
+-	const uploadFile = React$1.useCallback(async (file, options) => {
++	const uploadFileRaw = React$1.useCallback(async (file, options) => {
+ 		if (!uploadTarget) throw new Error("Upload target unavailable");
+ 		if (uploadTarget.id === "local") {
+ 			if (!onUpload) throw new Error("Upload callback unavailable");
+@@ -68649,6 +68664,20 @@ function MediaLibrary({ items = [], isLoading, initialLoading, onUpload, onItemU
+ 		}
+ 		await uploadToProvider(uploadTarget.id, file, void 0, options);
+ 	}, [onUpload, uploadTarget]);
++	// Kooja: say why an upload failed in a toast as well as on its row.
++	const uploadFile = React$1.useCallback(async (file, options) => {
++		try {
++			await uploadFileRaw(file, options);
++		} catch (error) {
++			if (!options?.signal?.aborted) toastManager.add({
++				title: `Couldn’t upload ${file.name}`,
++				description: error instanceof Error ? error.message : void 0,
++				variant: "error",
++				timeout: 8e3
++			});
++			throw error;
++		}
++	}, [uploadFileRaw, toastManager]);
+ 	const handleUploadDialogClosed = React$1.useCallback(() => {
+ 		setEnqueueRequest(null);
+ 		setUploadTarget(null);
