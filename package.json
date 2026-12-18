@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:amplify": "DEPLOY_TARGET=amplify AMPLIFY_BUNDLED_PACKAGES=emdash,@lingui/message-utils astro build",
     "preview": "astro preview",
     "start": "node ./dist/server/entry.mjs",
     "typecheck": "astro check",
@@ -20,6 +21,7 @@
     "@astrojs/node": "^11.1.5",
     "@astrojs/react": "^6.0.5",
     "@astrojs/vercel": "^11.0.16",
+    "@aws-amplifygen3/adapter-astro": "^1.0.1",
     "@aws-sdk/client-s3": "^3.1155.0",
     "@aws-sdk/s3-request-presigner": "^3.1155.0",
     "@iconify-json/ph": "^1.2.2",

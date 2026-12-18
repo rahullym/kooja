@@ -1,0 +1,17 @@
+diff --git a/dist/adapter/compute_generator.js b/dist/adapter/compute_generator.js
+index ae7fc114d9421d088c9195f6c43197f53237d54e..4324a0cefa3dd555622605f93c318f180c6e9502 100644
+--- a/dist/adapter/compute_generator.js
++++ b/dist/adapter/compute_generator.js
+@@ -329,7 +329,11 @@ export const handler = async (request) => {
+         // copied: Vite compiles the framework's runtime into the server chunks
+         // (`astro:*` are virtual modules), this adapter runs only at build, and
+         // the declared tree of either is the build toolchain.
+-        const isBuildTime = (pkg) => pkg === "astro" || pkg.startsWith("@aws-amplifygen3/");
++        // Patched (kooja): packages the app bundles into its server code, listed in
++        // AMPLIFY_BUNDLED_PACKAGES (comma-separated), are named only in strings and
++        // comments, never imported; copying their declared trees overflows the limit.
++        const bundled = new Set((process.env.AMPLIFY_BUNDLED_PACKAGES ?? "").split(",").map((s) => s.trim()).filter(Boolean));
++        const isBuildTime = (pkg) => pkg === "astro" || pkg.startsWith("@aws-amplifygen3/") || bundled.has(pkg);
+         for (const pkg of externalPackages) {
+             if (traced.has(pkg) || isBuildTime(pkg))
+                 continue;

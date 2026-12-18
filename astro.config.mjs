@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
+import amplify from "@aws-amplifygen3/adapter-astro";
 import vercel from "@astrojs/vercel";
 import { cacheVercel } from "@astrojs/vercel/cache";
 import icon from "astro-iconset";
@@ -10,9 +11,11 @@ import { passwordLogin } from "./src/auth/password/index.ts";
 import { MAX_UPLOAD_MB } from "./src/lib/uploads.ts";
 import { postgres, sqlite } from "emdash/db";
 
-// Vercel builds use the Vercel adapter, Neon Postgres (DATABASE_URL) and Neon
-// Object Storage (S3_* variables, src/lib/s3-storage.ts). Local dev falls back to SQLite and ./uploads.
+// Hosted builds (Vercel, or AWS Amplify via `pnpm build:amplify`) use Neon Postgres
+// (DATABASE_URL) and Neon Object Storage (S3_* variables, src/lib/s3-storage.ts).
+// Local dev and the self-hosted Node build fall back to SQLite and ./uploads.
 const onVercel = !!process.env.VERCEL;
+const onAmplify = process.env.DEPLOY_TARGET === "amplify";
 // Neon's Vercel integration sets both; EmDash migrations want a direct connection.
 const databaseUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 const e = process.env;
@@ -26,11 +29,12 @@ export default defineConfig({
 		"/blogs": { status: 301, destination: "/blog" },
 		"/blogs/[slug]": { status: 301, destination: "/post/[slug]" },
 	},
-	adapter: onVercel ? vercel() : node({ mode: "standalone" }),
-	// Cache public pages on Vercel's CDN so most visits never touch the database.
+	adapter: onVercel ? vercel() : onAmplify ? amplify() : node({ mode: "standalone" }),
+	// Cache public pages on the CDN so most visits never touch the database.
 	// Pages pass EmDash cache hints, so a publish purges the pages it affects.
-	...(onVercel && {
-		cache: { provider: cacheVercel() },
+	// On Amplify the adapter installs its own cache provider (edge cache + purge).
+	...((onVercel || onAmplify) && {
+		...(onVercel && { cache: { provider: cacheVercel() } }),
 		routeRules: Object.fromEntries(
 			[
 				"/",
@@ -58,7 +62,7 @@ export default defineConfig({
 			]),
 		),
 	}),
-	// The Vercel adapter has no session store; keep admin sessions in Postgres.
+	// Serverless hosts (Vercel, Amplify) have no session store; keep admin sessions in Postgres.
 	...(databaseUrl && {
 		session: {
 			driver: { entrypoint: new URL("./src/lib/session-driver.ts", import.meta.url) },

@@ -24,7 +24,15 @@ npx emdash seed seed/seed.json    # applies it to an empty local database
 
 ## Infrastructure
 
-Local development uses SQLite (`data.db`) and a local `uploads/` folder. Production hosting is not configured yet.
+Local development uses SQLite (`data.db`) and a local `uploads/` folder. Production uses Neon Postgres (`DATABASE_URL`) and Neon object storage (`S3_*` variables). The site can be hosted three ways; `astro.config.mjs` picks the adapter:
+
+| Host | Build | Adapter |
+| --- | --- | --- |
+| Vercel (live today) | `pnpm build` with `VERCEL` set by Vercel | `@astrojs/vercel`, Vercel CDN cache |
+| AWS Amplify Hosting (migration pilot) | `pnpm build:amplify`, configured in `amplify.jsonc` | `@aws-amplifygen3/adapter-astro`, Amplify edge cache |
+| Any Node server | `pnpm build && pnpm start`, behind `deploy/nginx.conf` | `@astrojs/node` |
+
+On Amplify, set `DATABASE_URL` (or `DATABASE_URL_UNPOOLED`) and the `S3_*` variables on the app before the first build: the config reads them at build time. `patches/@aws-amplifygen3__adapter-astro@1.0.1.patch` stops the adapter from shipping EmDash's whole dependency tree (the server build names `emdash` in strings, and the copy came to 475 MB against a 250 MB limit; the bundle is 41 MB with the patch). Recreate it when upgrading the adapter.
 
 ## Media uploads
 

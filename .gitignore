@@ -34,6 +34,9 @@ Thumbs.db
 *.log
 npm-debug.log*
 
+# Amplify build output
+.amplify/
+
 # Vercel
 .vercel/
 

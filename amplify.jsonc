@@ -1,0 +1,11 @@
+// AWS Amplify Hosting build for this site (see "Hosting" in AGENTS.md).
+// Set DATABASE_URL (or DATABASE_URL_UNPOOLED) and the S3_* variables in the Amplify app:
+// astro.config.mjs reads them at build time to pick Postgres and S3 storage.
+{
+  "name": "kooja",
+  "deploy": {
+    "install": "npm install --global pnpm@11.9.0 && pnpm install --frozen-lockfile",
+    "build": "pnpm build:amplify",
+    "output_directory": ".amplify",
+  },
+}
