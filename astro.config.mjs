@@ -81,6 +81,9 @@ export default defineConfig({
 		},
 	}),
 	image: {
+		// Local wrapper around sharp: keeps EmDash's `/_image?href=` links on Amplify
+		// (see src/lib/image-service.ts).
+		service: { entrypoint: "./src/lib/image-service.ts" },
 		domains: imageDomains,
 		layout: "constrained",
 		responsiveStyles: true,
