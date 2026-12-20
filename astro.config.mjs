@@ -19,6 +19,17 @@ const onAmplify = process.env.DEPLOY_TARGET === "amplify";
 // Neon's Vercel integration sets both; EmDash migrations want a direct connection.
 const databaseUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 const e = process.env;
+// EmDash renders CMS images through /_image with absolute URLs on the site's own
+// origin (EMDASH_SITE_URL), so that origin must be an allowed remote image domain.
+// Amplify's image service refuses (404) any remote image not listed here.
+const siteHost = (() => {
+	try {
+		return new URL(process.env.EMDASH_SITE_URL ?? "").hostname;
+	} catch {
+		return undefined;
+	}
+})();
+const imageDomains = [...new Set(["www.koojopowdercoating.com", "koojopowdercoating.com", siteHost].filter(Boolean))];
 const hasS3Storage = !!(e.S3_BUCKET || e.TIGRIS_BUCKET_NAME || e.TIGRIS_STORAGE_BUCKET || e.BUCKET_NAME);
 
 export default defineConfig({
@@ -70,6 +81,7 @@ export default defineConfig({
 		},
 	}),
 	image: {
+		domains: imageDomains,
 		layout: "constrained",
 		responsiveStyles: true,
 	},
