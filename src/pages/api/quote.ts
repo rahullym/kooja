@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { Resend } from "resend";
+import { emailConfigured, sendMail } from "../../lib/email";
 
 export const prerender = false;
 
@@ -76,11 +76,9 @@ export const POST: APIRoute = async ({ request }) => {
 		// 2. Reference generation
 		const reference = `KQ-${Date.now().toString(36).toUpperCase()}`;
 
-		// 3. Read Resend API Key securely server-side
-		const apiKey = process.env.RESEND_API_KEY || import.meta.env.RESEND_API_KEY;
-
-		if (!apiKey) {
-			console.error("Resend API key is not configured on the server.");
+		// 3. Check an email provider is configured (Amazon SES, or Resend on Vercel)
+		if (!emailConfigured()) {
+			console.error("No email provider is configured on the server (SES_REGION or RESEND_API_KEY).");
 			return new Response(
 				JSON.stringify({
 					success: false,
@@ -243,14 +241,12 @@ Submitted securely via koojopowdercoating.com`;
 </body>
 </html>`;
 
-		// 7. Dispatch Email via Resend
-		const resend = new Resend(apiKey);
-
+		// 7. Send the email (src/lib/email.ts)
 		const emailSubject = cleanCompany
 			? `New Quote Request [${reference}] — ${cleanName} (${cleanCompany})`
 			: `New Quote Request [${reference}] — ${cleanName}`;
 
-		const { data: resendData, error: resendError } = await resend.emails.send({
+		const sent = await sendMail({
 			from: "Koojo Powder Coating <notifications@koojopowdercoating.com>",
 			to: "sales@koojopowdercoating.com",
 			replyTo: cleanEmail,
@@ -259,8 +255,8 @@ Submitted securely via koojopowdercoating.com`;
 			html: htmlContent,
 		});
 
-		if (resendError) {
-			console.error("Resend API error:", resendError.message);
+		if (!sent.ok) {
+			console.error("Email send failed:", sent.error);
 			return new Response(
 				JSON.stringify({
 					success: false,
@@ -276,7 +272,7 @@ Submitted securely via koojopowdercoating.com`;
 				success: true,
 				message: "Thank you! Your quote request has been received. Our team will review your specifications and respond within 1 business day.",
 				reference,
-				id: resendData?.id,
+				id: sent.id,
 			}),
 			{ status: 200, headers: { "Content-Type": "application/json" } },
 		);

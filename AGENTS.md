@@ -96,6 +96,8 @@ The look is a shop-floor spec sheet: warm paper, near-black ink, one safety oran
 
 Live on Vercel; being moved to AWS Amplify Hosting. `astro.config.mjs` uses the Vercel adapter when `VERCEL` is set, the Amplify adapter when `DEPLOY_TARGET=amplify` (`pnpm build:amplify`, `amplify.jsonc`), and the Node adapter otherwise. Route cache rules (`routeRules`) apply to both hosts; on Amplify the adapter installs its own cache provider. The Amplify adapter is patched (`AMPLIFY_BUNDLED_PACKAGES` in the `build:amplify` script) so it does not copy EmDash's full dependency tree into the compute bundle. See README "Infrastructure".
 
+On AWS the site uses AWS services only: RDS Postgres (`kooja-db`, `DATABASE_URL`), the S3 bucket `kooja-media-807770661892` (`S3_*`, endpoint `https://s3.us-east-1.amazonaws.com`) and Amazon SES for the quote form (`SES_REGION`). The app's IAM user `kooja-app` holds the S3 and SES permissions; its key is in the Amplify variables `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY`. Email goes through `src/lib/email.ts`: SES when `SES_REGION` is set, otherwise Resend (`RESEND_API_KEY`, used on Vercel).
+
 ## Media uploads
 
 Upload rules (image whitelist, 50 MB cap, file-name cleaning, sharp compression, SVG checks, error messages) are in `src/lib/uploads.ts` and `src/lib/image-optimize.ts`, enforced in `src/middleware.ts`. `patches/` holds pnpm patches for `emdash` (SVG in the upload allowlist) and `@emdash-cms/admin` (file-picker types, an upload-failure toast, clear messages when the bucket rejects an upload). `src/lib/s3-storage.ts` turns off the AWS SDK's default checksums, which broke presigned uploads. Recreate them when upgrading EmDash.
