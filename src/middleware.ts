@@ -13,6 +13,7 @@
 //   - SVGs that could run script are refused.
 //   - EmDash's remaining upload errors are rewritten into plain sentences; the
 //     admin shows the message to the editor as a toast.
+import "./lib/rds-ca";
 import { defineMiddleware } from "astro:middleware";
 import type { APIContext } from "astro";
 import { optimizeImage } from "./lib/image-optimize";
