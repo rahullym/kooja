@@ -11,9 +11,11 @@ let ready: Promise<unknown> | undefined;
 function db() {
 	pool ??= new pg.Pool({
 		connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL,
-		max: 2,
+		max: 1,
 		connectionTimeoutMillis: 10_000,
 	});
+	// The shared database server closes idle connections; the pool then opens a new one.
+	if (pool.listenerCount("error") === 0) pool.on("error", () => {});
 	ready ??= pool.query(
 		`CREATE TABLE IF NOT EXISTS ${TABLE} (
 			key text PRIMARY KEY,

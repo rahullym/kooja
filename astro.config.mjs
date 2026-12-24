@@ -125,7 +125,7 @@ export default defineConfig({
 				? postgres({
 						connectionString: databaseUrl,
 						// Serverless functions each hold their own pool; keep it small.
-						pool: { max: 3, connectionTimeoutMillis: 10_000 },
+						pool: { max: 2, idleTimeoutMillis: 5_000, connectionTimeoutMillis: 10_000 },
 					})
 				: sqlite({ url: "file:./data.db" }),
 			storage: hasS3Storage
