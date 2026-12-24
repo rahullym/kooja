@@ -1,4 +1,4 @@
-import type { APIRoute } from "astro";
+import type { APIContext, APIRoute } from "astro";
 import { verifyPassword } from "./hash";
 import { normalizeUsername, passwordStorage, type Attempts } from "./storage";
 
@@ -14,7 +14,18 @@ const json = (status: number, body: unknown) =>
 	});
 const FAILED = { success: false, error: "Wrong username or password." };
 
-export const POST: APIRoute = async ({ request, locals, session, clientAddress }) => {
+// The Amplify adapter has no clientAddress (reading it throws). There, CloudFront appends the visitor's
+// address to X-Forwarded-For, so the last entry is the one a visitor cannot forge.
+function visitorAddress(context: APIContext) {
+	try {
+		return context.clientAddress;
+	} catch {
+		return context.request.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
+	}
+}
+
+export const POST: APIRoute = async (context) => {
+	const { request, locals, session } = context;
 	// Same-origin JS only: the header can't be set cross-site without a CORS preflight we never allow.
 	if (request.headers.get("X-EmDash-Request") !== "1") return json(403, { success: false, error: "Forbidden" });
 	const db = locals.emdash?.db;
@@ -31,7 +42,7 @@ export const POST: APIRoute = async ({ request, locals, session, clientAddress }
 	}
 	const username = normalizeUsername(body.username);
 	const { logins, attempts } = passwordStorage(db);
-	const keys = [`user:${username}`, `ip:${clientAddress ?? "unknown"}`];
+	const keys = [`user:${username}`, `ip:${visitorAddress(context)}`];
 
 	const now = Date.now();
 	const counts = await attempts.getMany(keys);

@@ -97,6 +97,9 @@ const isLoggedIn = !!Astro.locals.user;
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
+		{/* An icon chosen in the CMS settings is added by EmDashHead instead. */}
+		{!settings?.favicon && <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
+		{!settings?.favicon && <link rel="alternate icon" href="/favicon.ico" sizes="32x32" />}
 		<slot name="head" />
 		<EmDashHead page={pageCtx} />
 		<Font cssVariable="--font-body" preload />

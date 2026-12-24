@@ -73,6 +73,8 @@ Hub pages take their H1, intro, body and FAQ from the `pages` entry with the sam
 
 `seed/seed.json` is generated. Edit `scripts/seed/content.py` and run `python3 scripts/seed/build.py`; do not edit the JSON by hand. The 33 migrated posts are in `scripts/seed/wix-posts.json` (produced by `wix_posts_to_portable_text.py` from the live site). Collections and menus are applied on first request; content is applied by the setup wizard or `npx emdash seed seed/seed.json`. A seed never overwrites existing data.
 
+The nine December 2026 posts written in the live CMS are not in the seed. `scripts/content-2026-12/import.cjs` adds them to a CMS (with the photo and category the live site lacks), corrects the blog intro link and sets the default sharing picture; it skips posts that already exist.
+
 ## SEO rules (from the blueprint)
 
 - One primary keyword per URL, in the title tag, H1 and first 100 words of that page only.
